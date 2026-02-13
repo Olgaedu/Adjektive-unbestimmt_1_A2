@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adjektiv-Endungen – Klick-Übung</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#4b5563;
+      --accent:#1d4ed8;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --chip:#eef2ff;
+      --chipHover:#e0e7ff;
+      --border:rgba(17,24,39,.14);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.45;
+    }
+    header{
+      padding:28px 18px 10px;
+      max-width:980px;
+      margin:0 auto;
+    }
+    h1{margin:0 0 6px;font-size:1.35rem;letter-spacing:.2px}
+    p{margin:0;color:var(--muted)}
+
+    .wrap{max-width:980px;margin:0 auto;padding:14px 18px 34px}
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin:14px 0 16px;
+      padding:12px;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+    }
+    .stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:7px 10px;
+      background:var(--chip);
+      border:1px solid var(--border);
+      border-radius:999px;
+      font-size:.92rem;
+      color:var(--text);
+      white-space:nowrap;
+    }
+    .pill strong{font-variant-numeric:tabular-nums}
+    button{
+      border:1px solid var(--border);
+      background:var(--chip);
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button:hover{background:var(--chipHover)}
+    button:active{transform:translateY(1px)}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(12, 1fr);
+      gap:14px;
+    }
+    .card{
+      grid-column:span 12;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px 14px 12px;
+      box-shadow:0 8px 24px rgba(17,24,39,.08);
+    }
+    @media (min-width: 860px){
+      .card{grid-column:span 6}
+    }
+    .card h2{margin:0 0 8px;font-size:1.05rem}
+    .text{color:var(--text);font-size:1.02rem}
+
+    .choice{
+      display:inline-flex;
+      flex-direction:row;
+      align-items:center;
+      gap:6px;
+      padding:2px 0;
+    }
+    .opt{
+      display:inline-block;
+      padding:5px 10px;
+      margin:0 3px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:var(--chip);
+      cursor:pointer;
+      user-select:none;
+      transition:transform .06s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease;
+      font-weight:650;
+    }
+    .opt:hover{background:var(--chipHover)}
+    .opt:active{transform:translateY(1px)}
+    .opt[aria-disabled="true"]{cursor:not-allowed;opacity:.85}
+
+    .opt.correct{
+      background:rgba(46,204,113,.22);
+      border-color:rgba(46,204,113,.85);
+      box-shadow:0 0 0 3px rgba(46,204,113,.15) inset;
+    }
+    .opt.wrong{
+      background:rgba(255,77,77,.20);
+      border-color:rgba(255,77,77,.85);
+      box-shadow:0 0 0 3px rgba(255,77,77,.14) inset;
+    }
+    .opt.reveal{
+      outline:2px dashed rgba(29,78,216,.55);
+      outline-offset:2px;
+    }
+
+    .hint{margin-top:8px;color:var(--muted);font-size:.92rem}
+    .footerNote{margin-top:18px;color:var(--muted);font-size:.92rem}
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Adjektiv-Endungen – Klick-Übung</h1>
+    <p>Klicke pro Lücke auf das richtige Adjektiv. Richtig = grün, falsch = rot.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="toolbar" role="region" aria-label="Steuerung">
+      <div class="stats">
+        <span class="pill">Richtig: <strong id="ok">0</strong></span>
+        <span class="pill">Falsch: <strong id="bad">0</strong></span>
+        <span class="pill">Erledigt: <strong id="done">0</strong>/<strong id="total">0</strong></span>
+      </div>
+      <div class="actions">
+        <button id="resetBtn" type="button">Neu starten</button>
+        <button id="showBtn" type="button">Lösungen zeigen</button>
+      </div>
+    </div>
+
+    <div class="grid" id="content"></div>
+
+    <div class="footerNote">
+      Tipp: Nach einem Klick wird die Lücke „gesperrt“. Mit <em>Neu starten</em> kannst du alles zurücksetzen.
+    </div>
+  </div>
+
+  <script>
+    // Daten: jede Aufgabe hat einen Prefix, zwei Optionen und die korrekte Option (Index 0/1)
+    const texts = [
+      {
+        title: "Text 1 – Ein neuer Kollege",
+        lines: [
+          ["Ein ", ["neuer", "neue"], 0, " Kollege beginnt heute in einer ", ["großen", "große"], 0, " Firma."],
+          ["Er arbeitet in einem ", ["hellen", "helle"], 0, " Büro mit einem ", ["modernen", "modernes"], 0, " Computer."],
+          ["In der ", ["kleinen", "kleine"], 0, " Küche trinkt er einen ", ["starken", "starke"], 0, " Kaffee."],
+          ["Eine ", ["freundliche", "freundlichen"], 0, " Kollegin zeigt ihm einen ", ["wichtigen", "wichtige"], 0, " Plan."],
+          ["Am Nachmittag erklärt ihm ein ", ["erfahrener", "erfahrene"], 0, " Mitarbeiter ein ", ["schwieriges", "schwierigen"], 0, " Programm."],
+          ["Nach einem ", ["langen", "lange"], 0, " Arbeitstag geht er in ein ", ["gemütliches", "gemütlichen"], 0, " Restaurant."]
+        ]
+      },
+      {
+        title: "Text 2 – Ein schöner Sonntag",
+        lines: [
+          ["An einem ", ["sonnigen", "sonnige"], 0, " Sonntag macht eine ", ["kleine", "kleinen"], 0, " Familie einen Ausflug."],
+          ["Sie besuchen einen ", ["großen", "große"], 0, " Park mit einem ", ["ruhigen", "ruhige"], 0, " See."],
+          ["Auf einer ", ["langen", "lange"], 0, " Bank sitzt ein ", ["alter", "alten"], 0, " Mann mit einem ", ["schwarzen", "schwarze"], 0, " Hund."],
+          ["Die Kinder spielen mit einem ", ["roten", "rote"], 0, " Ball."],
+          ["In einem ", ["kleinen", "kleine"], 0, " Café trinken sie einen ", ["heißen", "heiße"], 0, " Kakao."]
+        ]
+      },
+      {
+        title: "Text 3 – Eine neue Wohnung",
+        lines: [
+          ["Eine ", ["junge", "jungen"], 0, " Frau sucht eine ", ["günstige", "günstigen"], 0, " Wohnung in einer ", ["großen", "große"], 0, " Stadt."],
+          ["Sie findet ein ", ["helles", "hellen"], 0, " Apartment mit einem ", ["schönen", "schöne"], 0, " Balkon."],
+          ["In einer ", ["kleinen", "kleine"], 0, " Küche steht ein ", ["neuer", "neuen"], 0, " Kühlschrank."],
+          ["Das Wohnzimmer hat einen ", ["weichen", "weiche"], 0, " Teppich und ein ", ["großes", "großen"], 0, " Fenster."],
+          ["Mit einem ", ["netten", "nette"], 0, " Vermieter spricht sie über einen ", ["fairen", "faire"], 0, " Preis."]
+        ]
+      },
+      {
+        title: "Text 4 – Ein spannender Deutschkurs",
+        lines: [
+          ["Ein ", ["neuer", "neue"], 0, " Kurs beginnt in einem ", ["hellen", "helle"], 0, " Klassenraum."],
+          ["Eine ", ["motivierte", "motivierten"], 0, " Lehrerin erklärt einen ", ["schwierigen", "schwierige"], 0, " Text."],
+          ["Ein ", ["ruhiger", "ruhigen"], 0, " Student stellt eine ", ["interessante", "interessanten"], 0, " Frage."],
+          ["In einer ", ["kurzen", "kurze"], 0, " Pause trinken sie einen ", ["warmen", "warme"], 0, " Tee."],
+          ["Am Ende schreiben sie einen ", ["kleinen", "kleine"], 0, " Test."]
+        ]
+      },
+      {
+        title: "Text 5 – Ein gemütliches Café",
+        lines: [
+          ["In einer ", ["alten", "alter"], 0, " Straße gibt es ein ", ["kleines", "kleinen"], 0, " Café."],
+          ["Ein ", ["freundlicher", "freundliche"], 0, " Barista macht einen ", ["starken", "starke"], 0, " Espresso."],
+          ["Auf einem ", ["runden", "runde"], 0, " Tisch steht eine ", ["süße", "süßen"], 0, " Torte."],
+          ["Eine ", ["ruhige", "ruhigen"], 0, " Musik läuft im Hintergrund."],
+          ["Viele Gäste genießen einen ", ["entspannten", "entspannte"], 0, " Nachmittag."]
+        ]
+      }
+    ];
+
+    function shuffleOptions(options, correctIndex){
+      const items = options.map((text, index) => ({ text, isCorrect: index === correctIndex }));
+      for(let i = items.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      const newOptions = items.map(i => i.text);
+      const newCorrect = items.findIndex(i => i.isCorrect);
+      return { newOptions, newCorrect };
+    }
+
+    const content = document.getElementById('content');
+    const okEl = document.getElementById('ok');
+    const badEl = document.getElementById('bad');
+    const doneEl = document.getElementById('done');
+    const totalEl = document.getElementById('total');
+    const resetBtn = document.getElementById('resetBtn');
+    const showBtn = document.getElementById('showBtn');
+
+    let ok = 0;
+    let bad = 0;
+    let done = 0;
+    let total = 0;
+
+    function escapeHtml(str){
+      return str
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    function setStats(){
+      okEl.textContent = String(ok);
+      badEl.textContent = String(bad);
+      doneEl.textContent = String(done);
+      totalEl.textContent = String(total);
+    }
+
+    function build(){
+      content.innerHTML = '';
+      ok = bad = done = 0;
+      total = 0;
+
+      texts.forEach((t, ti) => {
+        const card = document.createElement('section');
+        card.className = 'card';
+
+        const h = document.createElement('h2');
+        h.textContent = t.title;
+        card.appendChild(h);
+
+        const div = document.createElement('div');
+        div.className = 'text';
+
+        t.lines.forEach((parts, li) => {
+          // parts hat die Form: [text, [optA,optB], correctIndex, text, [optA,optB], correctIndex, text, ...]
+          const p = document.createElement('p');
+          p.style.margin = '0 0 8px';
+
+          let i = 0;
+          while(i < parts.length){
+            const chunk = parts[i];
+            if(Array.isArray(chunk)){
+              // option group
+              const options = chunk;
+              const correct = parts[i+1];
+              const { newOptions, newCorrect } = shuffleOptions(options, correct);
+              const groupId = `t${ti}_l${li}_g${i}`;
+              total += 1;
+
+              const span = document.createElement('span');
+              span.className = 'choice';
+              span.dataset.correct = String(newCorrect);
+              span.dataset.answered = 'false';
+
+              newOptions.forEach((optText, oi) => {
+                const btn = document.createElement('span');
+                btn.className = 'opt';
+                btn.setAttribute('role','button');
+                btn.setAttribute('tabindex','0');
+                btn.dataset.group = groupId;
+                btn.dataset.optionIndex = String(oi);
+                btn.textContent = optText;
+
+                btn.addEventListener('click', () => handlePick(span, btn));
+                btn.addEventListener('keydown', (e) => {
+                  if(e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handlePick(span, btn);
+                  }
+                });
+
+                span.appendChild(btn);
+              });
+
+              p.appendChild(document.createTextNode('('));
+              p.appendChild(span);
+              p.appendChild(document.createTextNode(')'));
+
+              i += 2; // options + correctIndex
+            } else {
+              p.appendChild(document.createTextNode(chunk));
+              i += 1;
+            }
+          }
+
+          div.appendChild(p);
+        });
+
+        const hint = document.createElement('div');
+        hint.className = 'hint';
+        hint.textContent = 'Hinweis: Du kannst auch mit Enter/Leertaste klicken (Tastatur).';
+
+        card.appendChild(div);
+        card.appendChild(hint);
+        content.appendChild(card);
+      });
+
+      setStats();
+    }
+
+    function lockGroup(groupEl){
+      groupEl.dataset.answered = 'true';
+      [...groupEl.querySelectorAll('.opt')].forEach(o => {
+        o.setAttribute('aria-disabled','true');
+        o.setAttribute('tabindex','-1');
+      });
+    }
+
+    function handlePick(groupEl, picked){
+      if(groupEl.dataset.answered === 'true') return;
+
+      const correct = Number(groupEl.dataset.correct);
+      const pickedIndex = Number(picked.dataset.optionIndex);
+
+      if(pickedIndex === correct){
+        picked.classList.add('correct');
+        ok += 1;
+      } else {
+        picked.classList.add('wrong');
+        bad += 1;
+        // auch die richtige Lösung markieren (ohne zusätzlich zu zählen)
+        const right = groupEl.querySelector(`.opt[data-option-index="${correct}"]`);
+        if(right) right.classList.add('correct');
+      }
+
+      done += 1;
+      lockGroup(groupEl);
+      setStats();
+    }
+
+    function showSolutions(){
+      // Markiere alle richtigen Optionen (blau gestrichelt), ohne zu zählen.
+      document.querySelectorAll('.choice').forEach(groupEl => {
+        const correct = Number(groupEl.dataset.correct);
+        const right = groupEl.querySelector(`.opt[data-option-index="${correct}"]`);
+        if(right) right.classList.add('reveal');
+      });
+    }
+
+    resetBtn.addEventListener('click', build);
+    showBtn.addEventListener('click', showSolutions);
+
+    build();
+  </script>
+</body>
+</html>
